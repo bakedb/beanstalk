@@ -1,16 +1,26 @@
-import tomllib
+import tomllib, setup, sys, shelve
+from pathlib import Path
 
-def setup():
-    print("Empty or missing config file detected.")
-    branding = 'instance_name = "Beanstalk"\ncurrency_name = "beans"'
-    with open("branding.toml", "w") as f:
-        f.write(branding)
-    print("branding.toml has been initialized. Please customize it, then run the script again.")
+def write_db(key, value):
+    with shelve.open("tradetool-db") as db:
+        db[key] = value
+
+def read_db(key):
+    with shelve.open("tradetool-db") as db:
+        if db[key]:
+            return db[key]
+        else:
+            return None
+
+dir = Path.cwd().resolve()
+if dir.name == "src":
+    print("Please do not run the script from the 'src/' directory.")
+    print("Run it from the root of the project instead.")
 
 try:
     with open("branding.toml", "rb") as f:
-        branding = tomllib.load(f)
-        if not branding:
-            setup()
+            branding = tomllib.load(f)
+            print(f"Instance name: {branding["instance_name"]}")
+            print(f"Currency name: {branding["currency_name"]}")
 except FileNotFoundError:
-    setup()
+    setup.setup()
