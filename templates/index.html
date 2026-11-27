@@ -14,8 +14,15 @@
         font-family: "Fira Sans";
         font-weight: 300;
         margin: 0px;
-        /* background-color: #0a7949; */
         color: #c7ffee;
+    }
+
+    a {
+        color: #c7f2ff;
+    }
+
+    a:visited {
+        color: #c7f2ff;
     }
 
     h1 {
@@ -74,11 +81,26 @@
         transform: translate(-50%, -50%);
     }
 
-    .hero,
-    .info {
+    .hero {
         min-height: 100vh;
         min-height: 100dvh;
         position: relative;
+    }
+
+    .info {
+        position: relative;
+        top: 2%;
+        margin: 20px;
+        text-align: center;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .info-content {
+        max-width: 40rem;
     }
 
     @keyframes fadeIn {
@@ -115,8 +137,8 @@
         <div class="centered">
             <div class="fadeIn">
                 <h1>Welcome to {{instance_name}}</h1>
-                <button class="signInButton">Sign In</button>
-                <button class="signInButton">Register</button>
+                <a href="{{url_for('login')}}"><button class="signInButton">Sign In</button></a>
+                <a href="{{url_for('register')}}"><button class="signInButton">Register</button></a>
             </div>
         </div>
     </section>
@@ -130,6 +152,16 @@
     <section class="info">
         <div class="centered">
             <h2>What is {{instance_name}}?</h2>
+            <div class="info-content">
+                <p>{{instance_name}} is a platform that lets users transfer a currency ({{currency_name}}) to one
+                    another. The host of the platform dictates the value and facilitates the distribution of the
+                    currency.</p>
+                <a href="https://github.com/bakedb/beanstalk">
+                    <p>Project GitHub Repository</p>
+                </a>
+                <p>Instance Maintainer: {{maintainer_name}}</p>
+                <p>{{maintainer_email}}</p>
+            </div>
         </div>
     </section>
 </body>
