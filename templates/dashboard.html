@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<style>
+    body,
+    html {
+        height: 100%;
+        background-color: rgb(12, 67, 53);
+        background-image: linear-gradient(0deg, rgb(12, 67, 53) 0%, rgba(0, 0, 0, 1) 100%);
+        background-repeat: no-repeat;
+        background-size: 100% 100vh;
+        background-size: 100% 100dvh;
+    }
+
+    body {
+        font-family: "Fira Sans";
+        font-weight: 300;
+        margin: 0px;
+        color: #c7ffee;
+    }
+
+    a {
+        color: #c7f2ff;
+    }
+
+    a:visited {
+        color: #c7f2ff;
+    }
+
+    h1 {
+        font-family: "Ubuntu";
+        font-weight: 300;
+    }
+
+    h1,
+    p {
+        text-shadow: 2px 2px 2px #4a4a4a;
+    }
+
+    .signInButton {
+        font-family: "Fira Sans";
+        font-weight: 300;
+        margin: 10px;
+        padding: 15px 45px;
+        transition: 0.5s;
+        background-image: linear-gradient(0deg, rgba(176, 255, 237, 1) 0%, rgb(0, 80, 81) 100%);
+        border: 1px solid #5f5f5f;
+        border-radius: 5px;
+        color: #ffffff;
+        cursor: pointer;
+        display: inline-block;
+        vertical-align: top;
+    }
+
+    .widget {
+        border: 10px inset #095376;
+        padding: 15px;
+        margin: 5px 0;
+        border-radius: 15px;
+        background-color: #b932b4;
+        color: #96d1f4;
+        display: inline-block;
+        vertical-align: top;
+    }
+
+    .visible {
+        opacity: 1;
+    }
+
+    .centered {
+        margin: 0;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .footer {
+        margin: 0;
+        position: absolute;
+        top: 98%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .hero {
+        min-height: 100vh;
+        min-height: 100dvh;
+        position: relative;
+    }
+
+    .info {
+        position: relative;
+        top: 2%;
+        margin: 20px;
+        text-align: center;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .info-content {
+        max-width: 40rem;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    .fadeIn {
+        animation: fadeIn 1s ease-in;
+    }
+</style>
+
+<html>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link
+    href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap"
+    rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400&display=swap">
+
+<head>
+    <title>{{instance_name}}</title>
+</head>
+
+<body>
+    <header>
+        <p>Logged in as {{username}}</p>
+        <a href="/logout">
+            <p>Log out</p>
+        </a>
+    </header>
+</body>
+
+</html>

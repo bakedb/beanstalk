@@ -35,6 +35,37 @@
         text-shadow: 2px 2px 2px #4a4a4a;
     }
 
+    input {
+        width: min(100%, 380px);
+        padding: 10px;
+        border-radius: 26px;
+        background: #ffffff;
+        box-shadow: 0 12px 32px rgba(17, 24, 39, .08);
+    }
+
+    .input-label {
+        display: block;
+        margin-bottom: 8px;
+        margin-top: 8px;
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .submit-button {
+        min-height: 46px;
+        margin-top: 18px;
+        padding: 0 22px;
+        border: 0;
+        border-radius: 10px;
+        background: #abffee;
+        color: #0c4335;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
     .signInButton {
         font-family: "Fira Sans";
         font-weight: 300;
@@ -128,39 +159,29 @@
     rel="stylesheet">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400&display=swap">
 
-<head>
-    <title>{{instance_name}}</title>
-</head>
+{% if error %}
+<p>{{ error }}</p>
+{% endif %}
 
 <body>
     <section class="hero">
         <div class="centered">
             <div class="fadeIn">
-                <h1>Welcome to {{instance_name}}</h1>
-                <a href="/login.html"><button class="signInButton">Sign In</button></a>
-                <a href="/register.html"><button class="signInButton">Register</button></a>
-            </div>
-        </div>
-    </section>
+                <h1>Sign In</h1>
+                <form action="/login" method="post">
+                    <div>
+                        <label for="username" class="input-label">Username:</label>
+                        <input type="text" name="username" required>
+                    </div>
 
-    <div class="footer">
-        <span class="material-symbols-outlined">
-            keyboard_arrow_down
-        </span>
-    </div>
+                    <div>
+                        <label for="password" class="input-label">Password:</label>
+                        <input type="password" name="password" required>
+                    </div>
 
-    <section class="info">
-        <div class="centered">
-            <h2>What is {{instance_name}}?</h2>
-            <div class="info-content">
-                <p>{{instance_name}} is a platform that lets users transfer a currency ({{currency_name}}) to one
-                    another. The host of the platform dictates the value and facilitates the distribution of the
-                    currency.</p>
-                <a href="https://github.com/bakedb/beanstalk">
-                    <p>Project GitHub Repository</p>
-                </a>
-                <p>Instance Maintainer: {{maintainer_name}}</p>
-                <p>{{maintainer_email}}</p>
+
+                    <button type="submit" class="submit-button">Sign In</button>
+                </form>
             </div>
         </div>
     </section>
