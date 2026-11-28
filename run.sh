@@ -7,7 +7,5 @@ source venv/bin/activate
 pip install -r requirements.txt
 fi
 
-if 
-
 source venv/bin/activate
 python src/main.py "$@"

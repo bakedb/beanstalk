@@ -4,7 +4,7 @@
     html {
         height: 100%;
         background-color: rgb(12, 67, 53);
-        background-image: linear-gradient(0deg, rgb(12, 67, 53) 0%, rgba(0, 0, 0, 1) 100%);
+        background-image: linear-gradient(0deg, #0c4335 0%, #000000 100%);
         background-repeat: no-repeat;
         background-size: 100% 100vh;
         background-size: 100% 100dvh;
@@ -35,7 +35,8 @@
         text-shadow: 2px 2px 2px #4a4a4a;
     }
 
-    .signInButton {
+    .signInButton,
+    .logOutButton {
         font-family: "Fira Sans";
         font-weight: 300;
         margin: 10px;
@@ -50,19 +51,41 @@
         vertical-align: top;
     }
 
-    .widget {
-        border: 10px inset #095376;
-        padding: 15px;
-        margin: 5px 0;
-        border-radius: 15px;
-        background-color: #b932b4;
-        color: #96d1f4;
-        display: inline-block;
-        vertical-align: top;
+    .logOutButton {
+        padding: 0px 15px;
+        margin: 0px;
     }
 
-    .visible {
-        opacity: 1;
+    .nav_ul {
+        list-style-type: none;
+        padding: 0;
+        margin: 0;
+        overflow: hidden;
+        background-color: #000000;
+        border: 5px outset #0c4335;
+        display: flex;
+    }
+
+    .nav_ul li a,
+    .nav_ul li p {
+        display: block;
+        color: white;
+        text-align: center;
+        padding: 14px 16px;
+        text-decoration: none;
+    }
+
+    .nav_ul li a:hover {
+        background-color: #70ffdb45;
+    }
+
+    .nav_ul li.right {
+        margin-left: auto;
+    }
+
+    nav {
+        padding: 10px;
+        color: #ffffff;
     }
 
     .centered {
@@ -133,12 +156,14 @@
 </head>
 
 <body>
-    <header>
-        <p>Logged in as {{username}}</p>
-        <a href="/logout">
-            <p>Log out</p>
-        </a>
-    </header>
+    <nav>
+        <ul class="nav_ul">
+            <li><a href="/user/{{username}}">Logged in as {{username}}</a></li>
+            <li class="right"><a href="/logout"><button class="logOutButton">Log out</button></a></li>
+        </ul>
+    </nav>
+
+
 </body>
 
 </html>
