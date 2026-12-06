@@ -1,4 +1,4 @@
-import tomllib, shelve, sys, secrets
+import tomllib, sys, secrets
 from flask import Flask, render_template, request, url_for, redirect
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
@@ -6,19 +6,9 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 with open('secrets.env', 'r') as f:
     if f.read().strip() == "":
+        
         with open('secrets.env', 'w') as g:
             g.write(secrets.token_hex(32))
-
-def write_db(key, value):
-    with shelve.open('beanstalk-db') as db:
-        db[key] = value
-
-def read_db(key):
-    with shelve.open('beanstalk-db') as db:
-        if db[key]:
-            return db[key]
-        else:
-            return None
 
 with open('branding.toml', 'rb') as f:
     branding = tomllib.load(f)
@@ -47,6 +37,7 @@ class Users(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(250), unique=True, nullable=False)
     password = db.Column(db.String(250), nullable=False)
+    balance = db.Column(db.Integer, nullable=False, default=0)
 
 with app.app_context():
     db.create_all()
@@ -96,7 +87,7 @@ def register():
 @app.route("/dashboard")
 @login_required
 def dashboard():
-    return render_template("dashboard.html", username=current_user.username, balance=balance)
+    return render_template("dashboard.html", username=current_user.username, userid=current_user.id, balance=current_user.balance)
 
 @app.route("/logout")
 @login_required
@@ -106,13 +97,28 @@ def logout():
 
 @app.route("/user/<username>")
 @login_required
-def user(username):
-    user = db.first_or_404(sa.select(User).where(User.username == username))
-    posts = [
-        {'author': user, 'body': 'Test post #1'},
-        {'author': user, 'body': 'Test post #2'}
-    ]
-    return render_template('user.html', user=user, posts=posts)
+def user_page(username):
+    profile_user = Users.query.filter_by(username=username).first_or_404()
+    return render_template("user.html", username=current_user.username, profile_user=profile_user, currency_name=currency_name)
+
+@app.route('/send', methods=["GET", "POST"])
+@login_required
+def register():
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
+
+        if Users.query.filter_by(username=username).first():
+            return render_template("register.html", error="Username is unavailable.")
+
+        hashed_password = generate_password_hash(password, method="pbkdf2:sha256")
+
+        new_user = Users(username=username, password=hashed_password)
+        db.session.add(new_user)
+        db.session.commit()
+
+        return redirect(url_for("login"))
+    return render_template("send.html", currency_name=currency_name)
 
 if __name__ == "__main__":
     app.run()
