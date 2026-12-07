@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/2.3.2/css/bootstrap.min.css">
+<link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/2.3.2/css/bootstrap-responsive.min.css">
 <style>
     body,
     html {
@@ -71,6 +74,7 @@
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
+        text-align: center;
     }
 
     .footer {
@@ -161,6 +165,8 @@
                 </a>
                 <p>Instance Maintainer: {{maintainer_name}}</p>
                 <p>{{maintainer_email}}</p>
+                <strong>Currency in circulation: </strong>
+                <p>{{currency_in_circulation}} {{currency_name}}</p>
             </div>
         </div>
     </section>

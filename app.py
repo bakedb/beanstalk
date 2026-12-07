@@ -1,6 +1,7 @@
 import tomllib, sys, secrets
 from flask import Flask, render_template, request, url_for, redirect
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import select, func
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -39,6 +40,9 @@ class Users(UserMixin, db.Model):
     password = db.Column(db.String(250), nullable=False)
     balance = db.Column(db.Integer, nullable=False, default=0)
 
+def get_currency_in_circulation():
+    return db.session.execute(select(func.sum(Users.balance))).scalar() or 0
+
 with app.app_context():
     db.create_all()
 
@@ -48,7 +52,8 @@ def load_user(user_id):
 
 @app.route('/')
 def homepage():
-    return render_template("index.html", instance_name=instance_name, currency_name=currency_name, maintainer_name=maintainer_name, maintainer_email=maintainer_email)
+    currency_in_circulation = get_currency_in_circulation()
+    return render_template("index.html", instance_name=instance_name, currency_name=currency_name, maintainer_name=maintainer_name, maintainer_email=maintainer_email, currency_in_circulation=currency_in_circulation)
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -87,7 +92,7 @@ def register():
 @app.route("/dashboard")
 @login_required
 def dashboard():
-    return render_template("dashboard.html", username=current_user.username, userid=current_user.id, balance=current_user.balance)
+    return render_template("dashboard.html", username=current_user.username, currency_name=currency_name, userid=current_user.id, balance=current_user.balance)
 
 @app.route("/logout")
 @login_required
@@ -101,24 +106,47 @@ def user_page(username):
     profile_user = Users.query.filter_by(username=username).first_or_404()
     return render_template("user.html", username=current_user.username, profile_user=profile_user, currency_name=currency_name)
 
+def render_dashboard(error=None):
+    return render_template(
+        "dashboard.html",
+        currency_name=currency_name,
+        username=current_user.username,
+        userid=current_user.id,
+        balance=current_user.balance,
+        error=error,
+    )
+
 @app.route('/send', methods=["GET", "POST"])
 @login_required
-def register():
+def send():
     if request.method == "POST":
-        username = request.form.get("username")
-        password = request.form.get("password")
+        receiver_id = request.form.get("userid", type=int)
+        amount = request.form.get("amount", type=int)
 
-        if Users.query.filter_by(username=username).first():
-            return render_template("register.html", error="Username is unavailable.")
+        if receiver_id is None or amount is None:
+            return render_dashboard("Please enter a valid user ID and amount.")
 
-        hashed_password = generate_password_hash(password, method="pbkdf2:sha256")
+        if amount <= 0:
+            return render_dashboard("Amount must be a positive integer.")
 
-        new_user = Users(username=username, password=hashed_password)
-        db.session.add(new_user)
+        receiver = db.session.get(Users, receiver_id)
+        if receiver is None:
+            return render_dashboard("User does not exist.")
+
+        if receiver_id == current_user.id:
+            return render_dashboard("Enter a user ID that is not yourself.")
+
+        if current_user.balance < amount:
+            return render_dashboard("Insufficient funds.")
+
+        current_user.balance -= amount
+        receiver.balance += amount
         db.session.commit()
 
-        return redirect(url_for("login"))
-    return render_template("send.html", currency_name=currency_name)
+        flash(f"Sent {amount} {currency_name} to {receiver.username}.")
+        return redirect(url_for("dashboard"))
+
+    return render_dashboard()
 
 if __name__ == "__main__":
     app.run()
