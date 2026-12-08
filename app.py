@@ -1,4 +1,4 @@
-import tomllib, sys, secrets
+import tomllib, sys, secrets, os, click
 from flask import Flask, render_template, request, url_for, redirect
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import select, func
@@ -7,7 +7,6 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 with open('secrets.env', 'r') as f:
     if f.read().strip() == "":
-        
         with open('secrets.env', 'w') as g:
             g.write(secrets.token_hex(32))
 
@@ -39,12 +38,26 @@ class Users(UserMixin, db.Model):
     username = db.Column(db.String(250), unique=True, nullable=False)
     password = db.Column(db.String(250), nullable=False)
     balance = db.Column(db.Integer, nullable=False, default=0)
+    is_admin = db.Column(db.Boolean, default=False)
 
-def get_currency_in_circulation():
-    return db.session.execute(select(func.sum(Users.balance))).scalar() or 0
+@app.cli.command("create-admin")
+@click.argument("username")
+@click.password_option()
+def create_admin(username, password):
+    if Users.query.filter_by(username=username).first:
+        click.echo("A user with that username already exists.")
+        return
+    user = Users(username=username, is_admin=True)
+    user.set_password(password)
+    db.session.add(user)
+    db.session.commit()
+    click.echo(f"Admin account with username {username} created.")
 
 with app.app_context():
     db.create_all()
+
+def get_currency_in_circulation():
+    return db.session.execute(select(func.sum(Users.balance))).scalar() or 0
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -89,10 +102,23 @@ def register():
         return redirect(url_for("login"))
     return render_template("register.html")
 
+def admin_required(f):
+    @wraps(f)
+    @login_required
+    def wrapper(*args, **kwargs):
+        if current_user.id != 1:
+            abort(403)
+        return f(*args, **kwargs)
+    return wrapper
+
 @app.route("/dashboard")
 @login_required
 def dashboard():
-    return render_template("dashboard.html", username=current_user.username, currency_name=currency_name, userid=current_user.id, balance=current_user.balance)
+    if current_user.is_admin:
+        currency_in_circulation = get_currency_in_circulation()
+        return render_template('admin.html', username=current_user.username, currency_name=currency_name, userid=current_user.id, balance=current_user.balance, currency_in_circulation=currency_in_circulation)
+    else:
+        return render_template("dashboard.html", username=current_user.username, currency_name=currency_name, userid=current_user.id, balance=current_user.balance)
 
 @app.route("/logout")
 @login_required
