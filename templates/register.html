@@ -2,6 +2,13 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/2.3.2/css/bootstrap.min.css">
 <link rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/2.3.2/css/bootstrap-responsive.min.css">
+<script src="https://code.jquery.com/jquery-1.12.4.min.js"
+    integrity="sha256-ZosEbRLbNQzLpnKIkEdrPv7lOy9C27hHQ+Xp8a4MxAQ=" crossorigin="anonymous"></script>
+<script src="{{ url_for('static', filename='js/bootstrap-transition.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bootstrap-modal.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bootstrap-alert.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bootstrap-button.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bootstrap-scrollspy.js') }}"></script>
 <style>
     body,
     html {
@@ -161,7 +168,7 @@
     href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap"
     rel="stylesheet">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400&display=swap">
-
+{#
 {% if error %}
 <p>{{ error }}</p>
 {% endif %}
@@ -189,5 +196,34 @@
         </div>
     </section>
 </body>
+#}
+
+{% if error %}
+<script>
+    $(function () {
+        $('#sendModal').modal('show');
+    });
+</script>
+{% endif %}
+
+
+
+<form action="{{url_for('register')}}" method="POST">
+    <div class="mb-3">
+        <label for="username" class="input-label">Username</label>
+        <input type="text" class="form-control" id="username" name="username" required>
+    </div>
+
+
+    <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password"
+            minlength="8" required>
+    </div>
+
+
+    <button type="submit" class="btn btn-primary w-100">Create Account</button>
+
+</form>
 
 </html>

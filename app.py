@@ -1,5 +1,6 @@
 import tomllib, sys, secrets, os, click
-from flask import Flask, render_template, request, url_for, redirect
+from functools import wraps
+from flask import Flask, render_template, request, url_for, redirect, flash, abort
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import select, func
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
@@ -38,13 +39,19 @@ class Users(UserMixin, db.Model):
     username = db.Column(db.String(250), unique=True, nullable=False)
     password = db.Column(db.String(250), nullable=False)
     balance = db.Column(db.Integer, nullable=False, default=0)
-    is_admin = db.Column(db.Boolean, default=False)
+    is_admin = db.Column(db.Boolean, nullable=False, default=False)
+
+    def set_password(self, raw):
+        self.password = generate_password_hash(raw, method="pbkdf2:sha256")
+
+    def check_password(self, raw):
+        return check_password_hash(self.password, raw)
 
 @app.cli.command("create-admin")
 @click.argument("username")
 @click.password_option()
 def create_admin(username, password):
-    if Users.query.filter_by(username=username).first:
+    if Users.query.filter_by(username=username).first():
         click.echo("A user with that username already exists.")
         return
     user = Users(username=username, is_admin=True)
@@ -95,7 +102,7 @@ def register():
 
         hashed_password = generate_password_hash(password, method="pbkdf2:sha256")
 
-        new_user = Users(username=username, password=hashed_password)
+        new_user = Users(username=username, password=hashed_password, is_admin=False)
         db.session.add(new_user)
         db.session.commit()
 
@@ -106,7 +113,7 @@ def admin_required(f):
     @wraps(f)
     @login_required
     def wrapper(*args, **kwargs):
-        if current_user.id != 1:
+        if not current_user.is_admin:
             abort(403)
         return f(*args, **kwargs)
     return wrapper
