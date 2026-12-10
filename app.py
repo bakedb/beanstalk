@@ -121,11 +121,14 @@ def admin_required(f):
 @app.route("/dashboard")
 @login_required
 def dashboard():
+    return render_template("dashboard.html", username=current_user.username, currency_name=currency_name, userid=current_user.id, balance=current_user.balance)
+
+@app.route("/admin")
+@login_required
+def admin_panel():
     if current_user.is_admin:
         currency_in_circulation = get_currency_in_circulation()
         return render_template('admin.html', username=current_user.username, currency_name=currency_name, userid=current_user.id, balance=current_user.balance, currency_in_circulation=currency_in_circulation)
-    else:
-        return render_template("dashboard.html", username=current_user.username, currency_name=currency_name, userid=current_user.id, balance=current_user.balance)
 
 @app.route("/logout")
 @login_required

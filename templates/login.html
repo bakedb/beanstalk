@@ -2,6 +2,13 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/2.3.2/css/bootstrap.min.css">
 <link rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/2.3.2/css/bootstrap-responsive.min.css">
+<script src="https://code.jquery.com/jquery-1.12.4.min.js"
+    integrity="sha256-ZosEbRLbNQzLpnKIkEdrPv7lOy9C27hHQ+Xp8a4MxAQ=" crossorigin="anonymous"></script>
+<script src="{{ url_for('static', filename='js/bootstrap-transition.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bootstrap-modal.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bootstrap-alert.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bootstrap-button.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bootstrap-scrollspy.js') }}"></script>
 <style>
     body,
     html {
@@ -162,7 +169,7 @@
     rel="stylesheet">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400&display=swap">
 
-{% if error %}
+{# {% if error %}
 <p>{{ error }}</p>
 {% endif %}
 
@@ -188,6 +195,34 @@
             </div>
         </div>
     </section>
-</body>
+</body> #}
+
+{% if error %}
+<script>
+    $(function () {
+        $('#sendModal').modal('show');
+    });
+</script>
+{% endif %}
+
+<div class="centered">
+    <form action="{{url_for('login')}}" method="POST">
+        <div class="mb-3">
+            <label for="username" class="input-label">Username</label>
+            <input type="text" class="form-control" id="username" name="username" required>
+        </div>
+
+
+        <div class="mb-3">
+            <label for="password" class="input-label">Password</label>
+            <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password"
+                minlength="8" required>
+        </div>
+
+
+        <button type="submit" class="btn btn-primary w-100">Sign In</button>
+
+    </form>
+</div>
 
 </html>
