@@ -3,4 +3,4 @@ flask_sqlalchemy
 flask_login
 werkzeug
 click
-tomllib
+gunicorn

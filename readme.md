@@ -6,10 +6,22 @@ Beanstalk is a virtual currency trading server that you can host yourself or use
 
 # Set up an instance
 
-`git clone https://github.com/bakedb/beanstalk.git`
+Clone the repository:
 
-`cd beanstalk`
+`git clone https://github.com/bakedb/beanstalk.git && cd beanstalk`
 
-`./run.sh`
+Run the setup script:
 
-The first account made (account ID 1) will be the admin account. Instead of having a normal user dashboard, it will have the admin dashboard.
+`./setup.sh`
+
+Create an admin account:
+
+`flask create-admin [admin username]`
+
+Run the application:
+
+`./run.sh [port]`
+
+The port will be set to 8000 if one is not specified.
+
+Docker implementation coming eventually!
