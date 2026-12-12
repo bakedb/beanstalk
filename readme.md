@@ -6,23 +6,55 @@ Server requires Python 3.11+
 
 Beanstalk is a virtual currency trading server that you can host yourself or use the official instance at [beanstalk.bkd.lol](https://beanstalk.bkd.lol/).
 
-# Set up an instance
+# Set up an instance with Docker (recommended)
 
-Clone the repository:
+1. Clone the repository:
 
-`git clone https://github.com/bakedb/beanstalk.git && cd beanstalk`
+```bash
+git clone https://github.com/bakedb/beanstalk.git && cd beanstalk
+```
 
-Run the setup script:
+2. Edit the config file (`branding.toml`).
 
-`./setup.sh`
+3. Build the container:
 
-Create an admin account:
+```bash
+docker compose up -d --build
+```
 
-`flask create-admin [admin username]`
+4. Create an admin account:
 
-Run the application:
+```bash
+docker compose exec web flask create-admin username
+```
 
-`./run.sh [port]`
+# Set up an instance without Docker
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/bakedb/beanstalk.git && cd beanstalk
+```
+
+2. Edit the config file (`branding.toml`).
+
+3. Run the setup script:
+
+```bash
+./setup.sh
+```
+
+4. Create an admin account:
+
+```bash
+flask create-admin username
+```
+
+5. Run the application:
+
+```bash
+./run.sh [port]
+```
 
 The port will be set to 8000 if one is not specified.
 
