@@ -2,9 +2,10 @@ import tomllib, sys, secrets, os, click
 from functools import wraps
 from flask import Flask, render_template, request, url_for, redirect, flash, abort
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import select, func
+from sqlalchemy import select, func, update
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
+from decimal import Decimal
 
 with open('secrets.env', 'r') as f:
     if f.read().strip() == "":
@@ -46,6 +47,22 @@ class Users(UserMixin, db.Model):
 
     def check_password(self, raw):
         return check_password_hash(self.password, raw)
+
+def parse_amount(text):
+    try:
+        value = Decimal(text)
+        if not value.is_finite():
+            return None
+        cents = value * 100
+        if cents != cents.to_integral_value() or not 0 < cents <= 10**15:
+            return None
+    except (ArithmeticError, TypeError):
+        return None
+    return int(cents)
+
+@app.template_filter("money")
+def money(cents):
+    return f"{Decimal(cents) / 100:.2f}"
 
 @app.cli.command("create-admin")
 @click.argument("username")
@@ -125,10 +142,34 @@ def dashboard():
 
 @app.route("/admin")
 @login_required
+@admin_required
 def admin_panel():
     if current_user.is_admin:
         currency_in_circulation = get_currency_in_circulation()
         return render_template('admin.html', username=current_user.username, currency_name=currency_name, userid=current_user.id, balance=current_user.balance, currency_in_circulation=currency_in_circulation)
+    else:
+        return("You are not an admin.")
+
+@app.route("/admin/distribute", methods=["POST"])
+@admin_required
+def distribute_currency():
+    amount = parse_amount(request.form.get("amount"))
+    if amount is None:
+        flash("Enter a positive amount with at most 2 decimal places.")
+        return redirect(url_for("admin_panel"))
+
+    user_count = db.session.execute(select(func.count(Users.id))).scalar()
+    share = amount // user_count
+    if share == 0:
+        flash(f"Amount must be at least {money(user_count)}.")
+        return redirect(url_for("admin_panel"))
+
+    db.session.execute(update(Users).values(balance=Users.balance + share))
+    db.session.commit()
+
+    flash(f"Gave {money(share)} {currency_name} to each of {user_count} users "
+          f"({money(share * user_count)} total).")
+    return redirect(url_for("admin_panel"))
 
 @app.route("/logout")
 @login_required
@@ -157,7 +198,7 @@ def render_dashboard(error=None):
 def send():
     if request.method == "POST":
         receiver_id = request.form.get("userid", type=int)
-        amount = request.form.get("amount", type=int)
+        amount = parse_amount(request.form.get("amount"))
 
         if receiver_id is None or amount is None:
             return render_dashboard("Please enter a valid user ID and amount.")

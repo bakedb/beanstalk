@@ -181,64 +181,65 @@
         </ul>
     </nav>
 
+    <div class="centered">
 
-    <h1>Welcome, {{username}}</h1>
+        <h1>Welcome, {{username}}</h1>
 
-    <p>User ID: {{userid}}</p>
+        <p>User ID: {{userid}}</p>
 
-    <h2>Current Balance: {{balance}}</h2>
+        <h2>Current Balance: {{balance|money}}</h2>
 
-    {% if error %}
-    <script>
-        $(function () {
-            $('#sendModal').modal('show');
-        });
-    </script>
-    {% endif %}
+        {% if error %}
+        <script>
+            $(function () {
+                $('#sendModal').modal('show');
+            });
+        </script>
+        {% endif %}
 
-    <div id="sendModal" class="modal hide fade" tabindex="-1" role="dialog" aria-labelledby="sendModal"
-        aria-hidden="true">
-        <div class="modal-header">
-            <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
-            <h3 id="sendModal">Send {{currency_name}}</h3>
+        <div id="sendModal" class="modal hide fade" tabindex="-1" role="dialog" aria-labelledby="sendModal"
+            aria-hidden="true">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h3 id="sendModal">Send {{currency_name}}</h3>
+            </div>
+            <div class="modal-body">
+
+                {% if error %}
+                <div class="alert alert-error">{{ error }}</div>
+                {% endif %}
+
+                <form action="{{url_for('send')}}" method="POST">
+
+                    <div class="mb-3">
+                        <label for="userid" class="form-label">Recipient's User ID</label>
+                        <input type="text" class="form-control" id="userid" name="userid" placeholder="0123456789"
+                            required>
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label for="amount" class="form-label">{{currency_name}} to Send</label>
+                        <input type="number" class="form-control" id="amount" name="amount">
+                    </div>
+
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Submit
+                    </button>
+
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" data-dismiss="modal">Close</button>
+            </div>
         </div>
-        <div class="modal-body">
-
-            {% if error %}
-            <div class="alert alert-error">{{ error }}</div>
-            {% endif %}
-
-            <form action="{{url_for('send')}}" method="POST">
-
-                <div class="mb-3">
-                    <label for="userid" class="form-label">Recipient's User ID</label>
-                    <input type="text" class="form-control" id="userid" name="userid" placeholder="0123456789" required>
-                </div>
-
-
-                <div class="mb-3">
-                    <label for="amount" class="form-label">{{currency_name}} to Send</label>
-                    <input type="number" class="form-control" id="amount" name="amount">
-                </div>
-
-
-                <button type="submit" class="btn btn-primary w-100">
-                    Submit
-                </button>
-
-            </form>
+        <div style="padding-bottom: 24px;">
+            <a data-toggle="modal" href="#sendModal" class="btn btn-primary btn-large">Send {{currency_name}}</a>
         </div>
-        <div class="modal-footer">
-            <button class="btn" data-dismiss="modal">Close</button>
-            <button class="btn btn-primary">Save changes</button>
-        </div>
+
+
     </div>
-    <div class="bs-docs-example" style="padding-bottom: 24px;">
-        <a data-toggle="modal" href="#sendModal" class="btn btn-primary btn-large">Send {{currency_name}}</a>
-    </div>
-
-
-
 
 </body>
 

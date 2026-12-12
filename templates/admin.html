@@ -2,6 +2,13 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/2.3.2/css/bootstrap.min.css">
 <link rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/2.3.2/css/bootstrap-responsive.min.css">
+<script src="https://code.jquery.com/jquery-1.12.4.min.js"
+    integrity="sha256-ZosEbRLbNQzLpnKIkEdrPv7lOy9C27hHQ+Xp8a4MxAQ=" crossorigin="anonymous"></script>
+<script src="{{ url_for('static', filename='js/bootstrap-transition.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bootstrap-modal.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bootstrap-alert.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bootstrap-button.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bootstrap-scrollspy.js') }}"></script>
 <style>
     body,
     html {
@@ -142,6 +149,14 @@
     .fadeIn {
         animation: fadeIn 1s ease-in;
     }
+
+    .modal {
+        color: #333333;
+    }
+
+    .modal a {
+        color: #0088cc;
+    }
 </style>
 
 <html>
@@ -166,18 +181,46 @@
         </ul>
     </nav>
 
+    <div class="centered">
+        <h1>Welcome, {{username}}</h1>
 
-    <h1>Welcome, {{username}}</h1>
+        <a href="/dashboard"><button class="btn btn-primary w-100">Go to normal user dashboard</button></a>
 
-    <a href="/dashboard"><button class="btn btn-primary w-100">Go to normal user dashboard</button></a>
+        <h2>Admin Controls</h2>
 
-    <h2>Admin Controls</h2>
-
-    <p>Currency in circulation: {{currency_in_circulation}} {{currency_name}}</p>
-
-
+        <p>Currency in circulation: {{currency_in_circulation|money}} {{currency_name}}</p>
 
 
+        <div id="sendModal" class="modal hide fade" tabindex="-1" role="dialog" aria-labelledby="sendModal"
+            aria-hidden="true">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+                <h3 id="sendModal">Distribute {{currency_name}}</h3>
+            </div>
+            <div class="modal-body">
+
+                {% if error %}
+                <div class="alert alert-error">{{ error }}</div>
+                {% endif %}
+
+                <form id="distributeForm" action="{{url_for('distribute_currency')}}" method="POST">
+                    <div class="mb-3">
+                        <label for="amount" class="form-label">{{currency_name}} to Distribute</label>
+                        <input type="number" class="form-control" id="amount" name="amount" min="0.01" step="0.01"
+                            required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" data-dismiss="modal">Close</button>
+                <button type="submit" class="btn btn-primary" form="distributeForm">Save changes</button>
+            </div>
+        </div>
+        <div style="padding-bottom: 24px;">
+            <a data-toggle="modal" href="#sendModal"><button class="btn btn-primary w-100">Distribute
+                    {{currency_name}}</button></a>
+        </div>
+    </div>
 </body>
 
 </html>
