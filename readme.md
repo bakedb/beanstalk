@@ -57,5 +57,3 @@ flask create-admin username
 ```
 
 The port will be set to 8000 if one is not specified.
-
-Docker implementation coming eventually!
