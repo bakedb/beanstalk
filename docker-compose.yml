@@ -3,9 +3,8 @@ services:
     build: .
     ports:
       - "${PORT:-8000}:8000"
-    env_file:
-      - secrets.env
     volumes:
       - ./instance:/app/instance
       - ./branding.toml:/app/branding.toml:ro
+      - ./secrets.env:/app/secrets.env
     restart: unless-stopped

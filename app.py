@@ -220,7 +220,7 @@ def send():
         receiver.balance += amount
         db.session.commit()
 
-        flash(f"Sent {amount} {currency_name} to {receiver.username}.")
+        flash(f"Sent {money(amount)} {currency_name} to {receiver.username}.")
         return redirect(url_for("dashboard"))
 
     return render_dashboard()
