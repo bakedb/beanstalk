@@ -30,7 +30,7 @@ There should be no need to edit it.
 docker compose up -d --build
 ```
 
-4. Create an admin account:
+5. Create an admin account:
 
 ```bash
 docker compose exec web flask create-admin username
@@ -60,13 +60,13 @@ There should be no need to edit it.
 ./setup.sh
 ```
 
-4. Create an admin account:
+5. Create an admin account:
 
 ```bash
 flask create-admin username
 ```
 
-5. Run the application:
+6. Run the application:
 
 ```bash
 ./run.sh [port]
