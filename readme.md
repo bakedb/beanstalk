@@ -22,6 +22,8 @@ git clone https://github.com/bakedb/beanstalk.git && cd beanstalk
 cp secrets.env.example secrets.env
 ```
 
+There should be no need to edit it.
+
 4. Build the container:
 
 ```bash
@@ -49,6 +51,8 @@ git clone https://github.com/bakedb/beanstalk.git && cd beanstalk
 ```bash
 cp secrets.env.example secrets.env
 ```
+
+There should be no need to edit it.
 
 4. Run the setup script:
 
