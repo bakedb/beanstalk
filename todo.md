@@ -5,3 +5,4 @@
 - Let send form accept a note to attach to the transfer
 - Fix flash stuff
 - Implement config version checker
+- Password change
