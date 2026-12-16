@@ -16,7 +16,13 @@ git clone https://github.com/bakedb/beanstalk.git && cd beanstalk
 
 2. Edit the config file (`branding.toml`).
 
-3. Build the container:
+3. Copy the `secrets.env` file:
+
+```bash
+cp secrets.env.example secrets.env
+```
+
+4. Build the container:
 
 ```bash
 docker compose up -d --build
@@ -38,7 +44,13 @@ git clone https://github.com/bakedb/beanstalk.git && cd beanstalk
 
 2. Edit the config file (`branding.toml`).
 
-3. Run the setup script:
+3. Copy the `secrets.env` file:
+
+```bash
+cp secrets.env.example secrets.env
+```
+
+4. Run the setup script:
 
 ```bash
 ./setup.sh
